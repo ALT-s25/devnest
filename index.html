@@ -1,0 +1,525 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DevNest · 本地开发工作台</title>
+<link rel="stylesheet" href="/xterm.css"><script src="/xterm.js"></script><script src="/fit.js"></script><style>
+*{box-sizing:border-box}body{margin:0;--bg:#f5f7fa;--paper:white;--line:#e2e7ed;--ink:#172337;--muted:#606f83;--accent:#087667;--wash:#e4f6f1;background:var(--bg);color:var(--ink);font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+body.dark{--bg:#101720;--paper:#192330;--line:#304053;--ink:#eef2fa;--muted:#abbaCF;--accent:#6fdec9;--wash:#153935;color-scheme:dark}
+aside{position:fixed;inset:0 auto 0 0;width:218px;background:#101e2d;color:#b2c3d4;padding:28px 16px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.brand{display:flex;gap:12px;align-items:center;font-size:23px;font-weight:700;letter-spacing:-.8px;color:white;margin:0 10px 34px}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:9px 14px;background:var(--paper)}
+button{cursor:pointer;white-space:nowrap;font-weight:500}button:hover{border-color:var(--accent);color:var(--accent)}
+aside button{display:flex;align-items:center;gap:14px;border:0;background:none;padding:12px 15px;color:inherit;text-align:left}
+aside button:hover,aside .on{color:#79ead5;background:#1e3744}aside small{padding:12px 15px;color:#92a6ba}
+main{margin-left:218px;padding:0 4% 55px;max-width:1610px}
+header,.row,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row{justify-content:space-between}header{padding:20px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+h1{font-size:29px;letter-spacing:-1px;margin:27px 0 5px}h2{font-size:17px;margin:0}p{margin:3px 0 18px;color:var(--muted)}
+.primary,.primary:hover{color:white;background:#09786a;border-color:#09786a}.primary:hover{background:#086357}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:22px 0}
+.card,.panel,dialog{background:var(--paper);border:1px solid var(--line);border-radius:14px;color:var(--ink)}
+.card{text-align:left;padding:20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card strong{font:600 32px/1.35 "Segoe UI";letter-spacing:-1px}.card small{white-space:normal}
+small,.muted,label{font-size:13px;color:var(--muted)}.ok{color:var(--accent)}.warn{color:#bd7320}
+.panel{margin:18px 0;overflow:auto}.pad{padding:19px 22px}
+table{border-collapse:collapse;width:100%;text-align:left}td,th{border-top:1px solid var(--line);padding:15px 20px;overflow-wrap:anywhere}
+td{min-width:90px}th{font-size:12px;font-weight:500;color:var(--muted);background:var(--bg)}
+td button,.tiny{padding:5px 10px;font-size:13px}td small{display:block;max-width:435px}
+.tag{background:var(--wash);color:var(--accent);padding:4px 9px;border-radius:6px;display:inline-block;font-size:12px}
+.empty{text-align:center;padding:35px 15px;border-top:1px dashed var(--line)}.empty h2{margin:10px}
+input,textarea,select{max-width:100%;min-width:0}input:focus,textarea:focus{outline:2px solid var(--accent)}
+dialog{width:min(650px,94%);max-height:92vh;padding:25px}dialog::backdrop{background:#07152694}
+dialog input,textarea{width:100%;margin:5px 0 10px}dialog h2{margin-bottom:12px}
+.task{display:grid;grid-template-columns:26% 1fr auto;gap:6px;align-items:center}
+pre,code{font:13px/1.8 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{background:#0c1726;color:#cef3df;padding:21px;border-radius:12px;max-height:52vh;overflow:auto;min-height:180px}
+#toast{position:fixed;bottom:26px;right:30px;padding:13px 20px;background:#172b40;color:white;border-radius:10px;max-width:85%;z-index:10}
+details{padding:12px 0}summary{cursor:pointer;color:var(--accent)}
+@media(max-width:980px){aside{width:170px;padding:20px 8px}.brand{font-size:19px}main{margin-left:170px;padding:0 3%}.stats{grid-template-columns:1fr 1fr}td,th{padding:10px}}
+@media(max-width:700px){aside{position:static;width:100%;flex-direction:row;padding:6px;overflow:auto}aside small,.brand{display:none}main{margin:0 4%;padding:0}.card{padding:13px}.stats{gap:9px}header{padding:12px 0}}
+body{--bg:#f3f3f7;--ink:#1f2027;--accent:#6251c3;--line:#dedee6;--wash:#eae7fc;--muted:#676878;background:radial-gradient(ellipse at 85% 0,#938afa14,transparent 50%),var(--bg);min-height:100vh;font:14px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif}
+body.dark{--bg:#101114;--paper:#191a1f;--line:#2e3037;--ink:#f2f2f5;--muted:#a2a4af;--accent:#b5a8ff;--wash:#302c45;color-scheme:dark}
+aside{width:210px;background:linear-gradient(170deg,#8272eb14,transparent 47%),color-mix(in srgb,var(--paper) 70%,transparent);border-right:1px solid var(--line);padding:24px 15px 18px;color:var(--muted);backdrop-filter:blur(24px)}
+.brand{font-size:22px;letter-spacing:-.8px;margin:0 8px 30px;color:var(--ink);gap:9px}
+aside button{padding:10px 13px;border-radius:8px;gap:12px}
+aside button:hover,aside .on{color:var(--ink);background:var(--wash)}
+aside .on svg{color:var(--accent)}
+aside small{color:var(--muted);padding:10px 13px}
+aside button:nth-of-type(3),aside button:nth-of-type(7){margin-top:15px}
+#menu button:nth-child(3),#menu button:nth-child(7){border-top:1px solid var(--line)}
+main{max-width:none;margin-left:210px;padding:0 clamp(22px,3vw,60px) 30px}
+header{padding:15px 0;gap:10px;font-size:13px}
+button{transition:background .18s,border-color .18s,transform .18s;background:transparent}
+button:hover{background:var(--wash);border-color:transparent}button:active{transform:scale(.97)}
+.primary,.primary:hover{background:#7964ed;color:white;border-color:#9989fe63;box-shadow:inset 0 1px #ffffff2e,0 3px 12px #35249620}
+.primary:hover{background:#8976fe}
+header button{padding:7px 12px}kbd{font:12px Consolas;border:1px solid var(--line);border-radius:5px;padding:3px 6px;margin-left:22px}
+h1{font-size:26px;margin:22px 0 3px}h2{font-size:16px;letter-spacing:-.25px}
+.panel,dialog,.meter{box-shadow:0 5px 18px #00000006;border-radius:13px}
+.panel{margin:16px 0}.pad{padding:15px 19px}
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.meter{position:relative;overflow:hidden;background:linear-gradient(135deg,#ffffff04,transparent),var(--paper);border:1px solid var(--line);padding:16px 18px 0;min-height:141px}
+.meter strong{font:600 29px/1.5 "Segoe UI";letter-spacing:-1px}
+.meter svg{display:block;width:calc(100% + 36px);height:51px;margin:0 -18px}
+.meter span{color:var(--muted);font-size:12px}
+.dot{display:inline-block;background:#52c8a0;width:7px;height:7px;margin-right:7px;border-radius:100%;box-shadow:0 0 10px #51d9ae60}
+.stack{display:flex;align-items:center;gap:12px}
+.tile{flex:none;display:grid;place-items:center;width:37px;height:37px;font-weight:700;font-size:15px;color:white;border-radius:10px;background:linear-gradient(140deg,var(--t),#212236);box-shadow:inset 0 1px 1px #ffffff42}
+td,th{padding:12px 18px}td small{font-size:12px;word-break:break-all}td:first-child small{max-width:21vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;direction:rtl;text-align:left}
+td .actions{gap:5px}td button{padding:5px 9px}
+th{background:#88889908}.tag{font-size:12px;color:var(--muted);background:#89899916}
+.console{border-radius:12px;overflow:hidden;background:#101116;border:1px solid #303138;color:#c9cad5;margin-top:14px}
+.console .row{padding:10px 16px;background:#1d1e24;border-bottom:1px solid #303138}
+.console select,.console input{background:#17181d;color:#c6c8d4;border-color:#363742;padding:4px 9px;font-size:12px}
+.console pre{margin:0;min-height:102px;max-height:190px;color:#bcdacb;background:none;padding:14px 18px}
+#cmd{background:#191a21;color:#e9e9ef;border-color:#292a33;margin:0;width:100%;font:13px Consolas}
+#palette{padding:12px;max-width:530px}#matches button{display:block;width:100%;border:0;text-align:left}
+#matches button:first-child{background:var(--wash)}
+.empty{padding:23px}.empty p{margin:4px 0 12px}
+#view{animation:arrive .27s ease-out}
+@keyframes arrive{from{opacity:.5;transform:translateY(4px)}}
+@media(max-width:1150px){aside{width:178px}main{margin-left:178px;padding:0 22px 30px}td,th{padding:10px}.meter{padding:12px 12px 0}.meter span{font-size:11px}.meter strong{font-size:24px}.meter svg{margin:0 -12px;width:calc(100% + 24px)}.meter{min-height:120px}td button{padding:5px 7px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.intro{display:grid;grid-template-columns:1.22fr 1fr;border-radius:17px;border:1px solid var(--line);overflow:hidden;background:var(--paper);margin-top:16px}
+.welcome{padding:24px 26px}.welcome h2{font-size:22px;margin:9px 0 6px;letter-spacing:-.5px}
+.welcome p{font-size:13px;margin-bottom:16px}.welcome .actions button{font-size:13px}
+.preview{background:radial-gradient(ellipse at center,#20204a,#060817 80%);position:relative;min-height:225px;overflow:hidden}
+.preview canvas{position:absolute;inset:0;width:100%;height:100%}
+.preview span{position:absolute;bottom:14px;left:20px;color:#dedff9;font:600 14px Segoe UI;letter-spacing:.3px}
+.preview small{position:absolute;right:18px;bottom:14px;color:#adacca}
+.steps{display:flex;gap:16px;color:var(--muted);font-size:12px;margin-top:18px}
+.steps b{color:var(--accent)}#trial pre{font-size:12px;min-height:0;margin:10px 0 0;padding:10px 14px}
+.shortcuts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}
+.shortcuts button{white-space:normal;display:flex;align-items:center;text-align:left;gap:13px;background:var(--paper);padding:16px;border-radius:12px}
+.shortcuts svg{flex:none;color:var(--accent)}.shortcuts small{display:block;margin-top:3px;font-size:12px}
+.shortcuts button:hover{border-color:var(--accent)}.pick{padding:14px 18px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px}.pick div:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.pick small{display:block}
+@media(max-width:1050px){.intro{grid-template-columns:1.5fr 1fr}.welcome{padding:17px}.shortcuts button{padding:11px}}
+#terminalBox{width:92vw;max-width:1450px;padding:14px;background:#101116;color:#eee}
+#terminalBox button{background:#272933;color:white;border-color:#434451}
+#terminalBox .primary{background:#6951d7}
+.screen{height:65vh;padding:10px 0 0}
+#inventory .actions{gap:7px}
+#inventory td:first-child{min-width:128px}
+#inventory td:nth-child(2){max-width:420px}
+</style>
+<aside><div class="brand"><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#9986ff" stroke-width="3" stroke-linejoin="round"><path d="M3 9 16 2l13 7-13 7zM3 16l13 7 13-7M3 23l13 7 13-7"/></svg>DevNest <small style="padding:0;color:var(--accent)">4.1</small></div><div id="menu" style="display:contents"></div><small style="margin-top:auto">Windows　/　Studio</small><button onclick="quit()">退出工作台</button></aside>
+<main><dialog id="terminalBox"><div class="row"><div id="termTabs" class="actions"></div><div class="actions"><button onclick="terminal(terms.get(activeTerm).id,terms.get(activeTerm).runtime)">＋ 会话</button><button onclick="terminal(null)">＋ 全局</button><button onclick="this.closest(&quot;dialog&quot;).close();go(2)">选环境</button><button onclick="endTerm()">结束</button><button onclick="$('terminalBox').close()">收起</button></div></div><div id="termNote" style="padding:10px;color:#b5b6ca"></div><div id="screens"></div></dialog><header><span>本地工作区　/　<span id="crumb"></span></span><div class="actions"><button onclick="paletteOpen()">搜索与操作 <kbd>Ctrl K</kbd></button><button id="termCount" onclick="activeTerm?activate(activeTerm):terminal(null)">终端</button><button onclick="theme()" id="theme">深色模式</button><button class="primary" onclick="edit()">＋ 导入项目</button></div></header><div id="view"></div></main>
+<dialog id="modal"></dialog><div id="toast" hidden role="status"></div>
+<dialog id="palette"><input id="q" autocomplete="off" placeholder="查找项目或操作，回车执行" oninput="match()" onkeydown="if(event.key==='Enter')choose(0)"><div id="matches"></div></dialog><script>
+const $=id=>document.getElementById(id),token=location.hash.slice(1)
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
+const pages=['工作台','我的项目','开发环境','本地服务','端口管理','环境体检','运行日志','快照对比','使用指南']
+const icons=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M2 6h8l2 3h10v11H2z','M8 6l-6 6 6 6M16 6l6 6-6 6M14 3l-4 18','M3 4h18v6H3zM3 14h18v6H3zM6 7h2M6 17h2','M6 3v6m12-6v6M4 9h16v3a8 8 0 0 1-16 0zM12 20v3','M1 12h6l3-8 4 16 3-8h6','M3 5l7 7-7 7M12 19h9','M4 5h16v15H4zM8 2v6m8-6v6M4 10h16','M3 4h6l3 3 3-3h6v15h-6l-3 2-3-2H3zM12 7v14']
+const icon=i=>'<svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"><path d="'+icons[i]+'"/></svg>'
+$('menu').innerHTML=pages.map((p,i)=>'<button onclick="go('+i+')">'+icon(i)+p+'</button>').join('')
+let jdks=[],page=0,items=[],tools=[],issues=[],ports=[],services=[],busy={},errors={},draft={},selected='',timer,scanned=false,baseline=null
+function theme(change=true){if(change)localStorage.dark=localStorage.dark==='1'?'0':'1';let dark=localStorage.dark==='1';document.body.classList.toggle('dark',dark);$('theme').textContent=dark?'浅色模式':'深色模式'}
+if(!localStorage.dark)localStorage.dark="1";theme(false)
+function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,4200)}
+window.onunhandledrejection=e=>{if($('modal').open&&$('error'))$('error').textContent=e.reason.message;else toast(e.reason.message)}
+async function api(name,x={}){
+ const r=await fetch('/'+name,{method:'POST',headers:{'X-DevNest':token,'Content-Type':'application/json'},body:JSON.stringify(x)})
+ const data=await r.json();if(!r.ok)throw Error(data||'连接已失效，请重启');return data
+}
+function go(n){page=n;render();if(n===2)inventory();if(n===3)refresh('services');if(n===4)refresh('ports');if(n===6)logs()}
+async function refresh(k){
+ if(busy[k])return
+ busy[k]=true;errors[k]='';render()
+ try{
+ const result=await api(k)
+ if(k==='scan'){jdks=result.java;tools=result.tools;issues=result.issues;scanned=true}
+ if(k==='ports')ports=result
+ if(k==='services')services=result
+ }catch(e){errors[k]=e.message}finally{busy[k]=false;render()}
+}
+const panel=(name,action,body)=>'<div class="panel"><div class="row pad"><h2>'+name+'</h2>'+action+'</div>'+body+'</div>'
+const table=(heads,rows)=>'<table><thead><tr>'+heads.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const search='<input id="search" placeholder="搜索当前列表…" oninput="filterRows()">'
+function filterRows(){document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes($('search').value.toLowerCase()))}
+function empty(msg){return '<div class="empty">'+msg+'</div>'}
+const tag=s=>'<span class="tag">'+esc(s)+'</span>'
+function projectTable(){
+ return items.length?table('项目 / 目录|技术栈|状态|操作',items.map((p,i)=>['<div class="stack">'+badge(p.tags[0]||p.name)+'<div><b>'+esc(p.name)+'</b><small>'+esc(p.path)+'</small></div></div>',p.tags.map(tag).join(' ')||'自定义',p.pids.length?'<i class="dot"></i>运行中<small data-rss="'+p.id+'">'+(live[p.id]||0)+' MB</small>':'已停止','<div class="actions"><button class="primary" onclick="toggle('+i+')">'+(p.pids.length?'停止':'启动')+'</button><button onclick="projectInfo('+i+')">详情</button><button onclick="selected=items['+i+'].id;go(6)">日志</button><button onclick="edit('+i+')">配置</button><button onclick="api(\'folder\',{id:items['+i+'].id})">目录</button></div>'])):empty('<div class="ok">'+icon(1)+'</div><h2>导入你的第一个项目</h2><p>选择源码文件夹，自动识别入口。确认命令后才会运行。</p><button onclick="edit()">选择项目目录</button>')
+}
+function render(){
+ const old=$('search')?.value,focused=document.activeElement===$('search'),key=pages[page]
+ $('crumb').textContent=key
+ document.querySelectorAll('aside button').forEach((b,i)=>b.classList.toggle('on',i===page))
+ const found=tools.filter(t=>t.paths.length),multi=found.filter(t=>t.paths.length>1)
+ const checks=issues.concat(multi.map(t=>[t.name+' 多个入口',t.paths.join(' → ')]))
+ let html='<h1>'+key+'</h1>'
+ const scanBtn='<button onclick="refresh(\'scan\')">'+(busy.scan?'检测中…':'重新检测')+'</button>'
+ const toolRows=list=>table('工具|当前版本|PATH 中的入口（按优先级）',list.map(t=>['<div class="stack">'+badge(t.name)+'<b>'+esc(t.name)+'</b></div>',t.version?esc(t.version):'<span class="muted">未找到</span>',t.paths.map(p=>'<small>'+esc(p)+'</small>').join('')||'—']))
+ if(page===0){
+ html='<div class="row"><h1>开发工作台</h1><small style="margin-top:22px"><i class="dot"></i>本地运行　 /　'+found.length+' 个工具　 /　<button class="tiny" onclick="go(5)">'+checks.length+' 项检查建议 ↗</button></small></div><div id="meters" class="meters"></div>'
+ html=html.split('<div id="meters"')[0]
+ html+=items.length&&!showTrial?'<div class="row" style="margin-top:14px"><span class="muted">点击启动检查环境，服务就绪后可从控制台打开网页。</span><button onclick="showTrial=true;render()">打开入门示例</button></div>':welcome()
+ if(!items.length)html+=shortcuts()+nearbyList()
+ if(items.length)html+=panel('项目　<small>'+items.filter(p=>p.pids.length).length+' / '+items.length+' 运行中</small>','<button class="tiny" onclick="go(1)">管理项目 →</button>',projectTable())+dock()+shortcuts()+`<details><summary>继续导入本机项目</summary>`+nearbyList()+`</details>`
+ html+='<div id="meters" class="meters"></div>'
+ }
+ if(page===1){html+=panel('全部项目',search,projectTable())+'<div id="discoverPanel"></div>';setTimeout(()=>findProjects(),0)}
+ if(page===2){
+ html+=`<div id="inventory">`+inventoryUI()+`</div>`
+ const all=jdks.filter(j=>j.jdk)
+ html+='<p>单独列出 Java 安装目录，默认命令版本见下方 PATH 表。项目配置中可选择 JDK，不修改系统环境变量。</p>'
+ html+=panel('Java 安装清单　'+all.length+' 个 JDK · '+new Set(all.map(t=>t.version)).size+' 个版本',scanBtn,jdks.length?table('类型 / 版本|发行方|安装目录|来源',jdks.map(j=>[tag((j.jdk?'JDK ':'JRE ')+j.version),esc(j.vendor||'—'),esc(j.home),j.sources.map(tag).join(' ')])):empty(scanned?'未发现安装目录':'正在检查注册表和本地目录…'))
+ html+=panel('PATH 默认命令与版本','',toolRows(tools))
+ }
+ if(page===5)html+='<p>仅检查，不修改系统。多版本共存时先核对命令优先级。</p>'+panel('检查建议',scanBtn,checks.length?table('发现项|目录或入口',checks.map(row=>row.map(esc))):empty(scanned?'没有发现重复、失效路径或多入口':'正在检测…'))
+ if(page===3||page===4){
+ let isPort=page===4,k=isPort?'ports':'services'
+ html+='<p>'+(isPort?'查看 TCP 监听项。搜索端口号、进程名或 PID。':'仅列出已注册的常见开发服务。启停可能需要 Windows 权限，停止服务会影响其他程序。')+'</p>'
+ html+=panel(isPort?'监听端口':'Windows 服务','<div class="actions">'+search+'<button onclick="refresh(\''+k+'\')">刷新</button></div>',busy[k]?empty('正在读取 Windows 状态…'):errors[k]?empty(esc(errors[k])):isPort?table('端口|进程|PID|绑定地址',ports.map(p=>[tag(p.LocalPort),esc(p.Name),p.OwningProcess,esc(p.LocalAddress)])):services.length?table('服务名|显示名称|状态|操作',services.map((s,i)=>[esc(s.Name),esc(s.DisplayName),esc(s.State),'<button onclick="service('+i+')">'+(s.State==='Running'?'停止':'启动')+'</button>'])):empty('未检测到支持的 Windows 服务'))
+ }
+ if(page===6){
+ if(!items.some(p=>p.id===selected))selected=items[0]?.id||''
+ html+='<p>每个项目保留最近 1200 行。退出工作台后清空。</p>'+(selected?'<div class="actions"><select onchange="selected=this.value;logs()">'+items.map(p=>'<option value="'+p.id+'" '+(selected===p.id?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select><input id="keyword" placeholder="过滤日志" oninput="logs()"><button onclick="download(\'log.txt\',$(\'out\').textContent)">导出当前日志</button></div><pre id="out"></pre><div id="advice"></div>':empty('先导入一个项目'))
+ }
+ if(page===7)html+='<p>导出工具名称和版本，在另一台机器导入对比。快照不包含源码、密码或本地路径。</p><div class="actions"><button class="primary" onclick="snapshot()">导出快照</button><input type="file" accept=".json" onchange="compare(this)"></div>'+panel('版本对比','',baseline?table('工具|快照版本|当前版本|差异',tools.map(t=>[esc(t.name),esc(baseline[t.name])||'—',esc(t.version)||'—',baseline[t.name]===t.version?'相同':tag('有变化')])):empty('选择一份 DevNest 快照开始对比'))
+ if(page===8)html+=welcome()+shortcuts()+nearbyList()+panel('第一次使用','', '<div class="pad"><h2>01　检查环境</h2><p>打开开发环境，确认 Python、Java 或 Node.js 的实际路径。体检只给建议，不会自动修改系统。</p><h2>02　导入项目</h2><p>选择受信任的项目根目录。项目可配置多行任务，每行对应一个工作目录和一条 Windows CMD 命令。前后端并行启动，不等待数据库就绪。</p><h2>03　指定版本</h2><p>在优先目录输入 JDK 的 bin 路径或 Python 虚拟环境的 Scripts 路径。多个目录用分号分隔。不会修改全局 PATH。</p><h2>04　排查问题</h2><p>启动后查看日志。端口占用时，在端口管理里搜索数字核对 PID。停止仅针对本工具启动的进程树。请勿使用 start 或后台守护命令。</p><h2>05　退出</h2><p>使用左下角「退出工作台」。关闭窗口会收起到系统托盘，双击图标恢复。按 Ctrl + K 搜索操作。不要分享含访问令牌的地址或包含隐私的日志。</p></div>')
+ $('view').innerHTML=html+(errors.scan?'<p>'+esc(errors.scan)+'</p>':'')
+ if($("stars"))paint();meter();if(focused&&$('search')){$('search').value=old;$('search').focus();filterRows()}
+}
+function edit(i){
+ draft=i===undefined?{path:'',name:'',tasks:[],bin:'',tags:[]}:structuredClone(items[i])
+ editor();$('modal').showModal()
+}
+function editor(){
+ $('modal').innerHTML='<div class="row"><h2>项目配置</h2><button onclick="$(\'modal\').close()">关闭</button></div><label>项目目录 · 选择含 package.json、pom.xml、app.py 或 index.html 的文件夹</label><div class="actions"><input style="flex:1" id="path" placeholder="输入绝对路径" value="'+esc(draft.path)+'"><button onclick="browse()">浏览…</button><button onclick="inspect()">识别</button></div><label>项目名称<input id="name" value="'+esc(draft.name)+'"></label>'+draft.tags.map(tag).join(' ')+'<p>'+esc(draft.notes?.join(' · '))+'</p><div class="row"><b>启动任务 · 相对目录与 CMD 命令</b><button onclick="addTask()">＋ 任务</button></div><div id="tasks"></div><label>项目优先目录（可选，多个用分号分隔）<input id="bin" value="'+esc(draft.bin)+'" placeholder="例如 D:\\Java\\jdk-21\\bin"></label><p>不要在命令中保存密钥。只运行你信任的项目。左栏留空表示根目录，右栏填写启动命令。</p><div id="error" class="warn"></div><div class="row">'+(draft.id?'<button onclick="removeItem()">移出列表</button>':'<span></span>')+'<button class="primary" onclick="save()">保存配置</button></div>'
+ if(!draft.tasks.length)addTask()
+ draft.tasks.forEach(t=>addTask(t))
+ const options=jdks.map((j,i)=>j.jdk?'<option value="'+i+'">'+esc(j.version+' · '+j.home)+'</option>':'').join('')
+ if(options)$('bin').parentElement.insertAdjacentHTML('beforebegin','<label>为此项目指定 JDK<select id="jdkPick" style="display:block;width:100%;margin:6px 0 14px" onchange="pickJdk(this.value)"><option value="">保留下面的优先目录</option>'+options+'</select></label>')
+}
+function pickJdk(i){
+ if(i==='')return
+ const bins=jdks.map(j=>(j.home+'\\bin').toLowerCase())
+ const rest=$('bin').value.split(';').filter(p=>p.trim()&&!bins.includes(p.trim().replaceAll('/','\\').replace(/\\$/,'').toLowerCase()))
+ $('bin').value=[jdks[i].home+'\\bin',...rest].join(';')
+}
+function addTask(t={}){
+ $('tasks').insertAdjacentHTML('beforeend','<div class="task"><input placeholder="根目录" value="'+esc(t.dir)+'"><input placeholder="例如 python app.py" value="'+esc(t.cmd)+'"><button onclick="this.parentElement.remove()">移除</button></div>')
+}
+async function browse(){let path=await api('browse');if(path){$('path').value=path;await inspect()}}
+async function inspect(){const data=await api('inspect',{path:$('path').value});draft={...data,id:draft.id,bin:$('bin').value};editor()}
+async function save(){
+ const tasks=Array.from(document.querySelectorAll('.task'),r=>({dir:r.children[0].value.trim(),cmd:r.children[1].value.trim()}))
+ const item={name:$('name').value.trim(),path:$('path').value.trim(),tasks,bin:$('bin').value.trim(),tags:draft.tags}
+ selected=await api('save',{id:draft.id,item});$('modal').close();tabLog=selected;await sync();go(0);toast('配置已保存，点击项目右侧的启动按钮')
+}
+async function removeItem(){if(confirm('仅移出项目列表，磁盘文件将保留。继续？')){await api('remove',{id:draft.id});$('modal').close();await sync()}}
+async function toggle(i){showTrial=false;
+ const {id,pids,...reviewed}=items[i]
+ if(pids.length){
+ if(!confirm('强制停止该项目及其子进程？未保存的运行状态可能丢失。'))return
+ await api('stop',{id})
+ }else{
+ return review(id)
+ }
+ await sync()
+}
+async function service(i){
+ const s=services[i],stop=s.State==='Running'
+ if(confirm((stop?'停止服务可能中断其他项目。确认停止 ':'确认启动 ')+s.Name+'？')){
+ await api('service',{name:s.Name,op:stop?'Stop':'Start'});refresh('services')
+ }
+}
+async function logs(){
+ if(!$('out'))return
+ const id=selected,lines=await api('logs',{id})
+ if(id!==selected||!$('out'))return
+ const out=$('out'),down=out.scrollHeight-out.scrollTop-out.clientHeight<45
+ out.textContent=lines.filter(x=>x.toLowerCase().includes($('keyword').value.toLowerCase())).join('\n')||'暂无匹配日志'
+ if(down)out.scrollTop=out.scrollHeight
+ const rule=[[/EADDRINUSE|address already in use|10048/i,'可能存在端口冲突，请到端口管理查找监听进程。'],[/ModuleNotFoundError|Cannot find module/i,'缺少依赖，核对虚拟环境与项目依赖清单。'],[/not recognized|不是内部或外部命令/i,'命令不可用，请检查项目优先目录。'],[/ECONNREFUSED|Connection refused/i,'连接被拒绝，检查依赖服务和端口。']].find(r=>r[0].test(lines.slice(-100).join('\n')))
+ $('advice').textContent=rule?'本地诊断 · '+rule[1]:''
+}
+function download(name,text){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function snapshot(){if(!scanned)return toast('等待环境检测完成');download('DevNest.json',JSON.stringify({versions:Object.fromEntries(tools.map(t=>[t.name,t.version]))},null,2))}
+async function compare(el){
+ try{const data=JSON.parse(await el.files[0].text());if(typeof data.versions?.Python!=='string')throw Error();baseline=data.versions;render()}catch{toast('请选择有效的 DevNest 快照')}
+}
+let closed=false
+async function quit(){
+ if(confirm('退出将关闭所有内嵌终端，并停止本工作台启动的项目。继续？')){
+ await api('quit');closed=true;window.chrome?.webview?.postMessage('quit');document.body.textContent='工作台已退出，可以关闭此页面。'
+ }
+}
+async function sync(){
+ const next=await api('state')
+ if(JSON.stringify(items)!==JSON.stringify(next)){items=next;if(page===0||page===1)render()}
+}
+async function boot(){ nearby=await api("discover");trial=await api("demo",{op:"state"});
+ await sync();render();refresh('scan');await inventory();if(!inv.running&&!inv.rows.length)inventory('quick')
+ while(!closed){await new Promise(r=>setTimeout(r,2300));if(closed)break;await sync();if(page===6)await logs()}
+}
+const samples=[]
+let prev=null,live={},latest={},tabLog=''
+const palette=$('palette')
+function paletteOpen(){
+ if(document.querySelector('dialog[open]'))return
+ $('q').value='';match();palette.showModal();$('q').focus()
+}
+let commands=[]
+function match(){
+ const query=$('q').value.trim().toLowerCase()
+ commands=[['＋ 导入项目',()=>edit()],...pages.map((p,i)=>[p,()=>go(i)]),['切换深浅模式',()=>theme()],...items.flatMap((p,i)=>[[p.name+' · '+(p.pids.length?'停止':'启动'),()=>toggle(i)],[p.name+' · 配置',()=>edit(i)],[p.name+' · 日志',()=>{selected=p.id;go(6)}]])].filter(([s])=>s.toLowerCase().includes(query))
+ $('matches').innerHTML=commands.map(([s],i)=>'<button onclick="choose('+i+')">'+esc(s)+'</button>').join('')||empty('没有匹配的项目或操作')
+}
+function choose(i){if(commands[i]){palette.close();commands[i][1]()}}
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key.toLowerCase()==='k'){e.preventDefault();paletteOpen()}})
+function meter(){
+ if(!$('meters'))return
+ const list=[['CPU 使用率','cpu','#aa94ff','%','系统总占用'],['物理内存','ram','#5dcbb8','%',(latest.total||'—')+' GB 总量'],['网络吞吐','speed','#72acff',' KB/s','收发合计']]
+ $('meters').innerHTML=list.map(([title,k,c,unit,hint])=>{
+ const peak=k==='speed'?Math.max(1,...samples.map(s=>s[k])):100
+ const line=samples.map((s,i)=>(300*i/Math.max(1,samples.length-1))+','+(47-43*s[k]/peak)).join(' ')
+ return '<div class="meter"><div class="row"><span>'+title+'</span><span>'+hint+'</span></div><strong>'+(latest[k]==null?'—':latest[k].toFixed(1))+'</strong> <span>'+unit+'</span><svg viewBox="0 0 300 52" preserveAspectRatio="none"><defs><linearGradient id="'+k+'" x2="0" y2="1"><stop stop-color="'+c+'" stop-opacity=".32"/><stop offset="1" stop-color="'+c+'" stop-opacity=".03"/></linearGradient></defs><polygon points="'+0+',52 '+line+' 300,52" fill="url(#'+k+')"/><polyline fill="none" stroke="'+c+'" stroke-width="1.9" points="'+line+'"/></svg></div>'
+ }).join('')
+}
+async function monitor(){
+ while(!closed){
+ try{
+ const x=await api('metrics')
+ x.speed=prev?Math.max(0,(x.rx+x.tx-prev.rx-prev.tx)/Math.max(.1,x.t-prev.t)/1024):0
+ prev=latest=x;live=x.stats
+ samples.push(x);if(samples.length>51)samples.shift()
+ meter()
+ document.querySelectorAll('[data-rss]').forEach(e=>e.textContent=(live[e.dataset.rss]||0)+' MB · '+Math.floor((x.uptime[e.dataset.rss]||0)/60)+' 分钟')
+ if($('tail')&&tabLog){
+ const el=$('tail'),id=tabLog,lines=await api('logs',{id})
+ if(id===tabLog&&el.isConnected){
+ const bottom=el.scrollHeight-el.clientHeight-el.scrollTop<40
+ el.textContent=lines.slice(-100).join('\n')||'› 等待项目输出…'
+ if(bottom)el.scrollTop=el.scrollHeight;await showStatus(id,lines)
+ }
+ }
+ }catch{}
+ await new Promise(r=>setTimeout(r,1250))
+ }
+}
+function dock(){
+ if(!items.some(p=>p.id===tabLog))tabLog=items.find(p=>p.pids.length)?.id||items[0]?.id||''
+ return '<div class="console"><div class="row"><b>›_　项目控制台</b><div class="actions">'+(tabLog?'<select onchange="tabLog=this.value;$(\'tail\').textContent=\'\'">'+items.map(p=>'<option value="'+p.id+'" '+(tabLog===p.id?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>':'')+'<button class="tiny" onclick="terminal()">交互终端</button></div></div><div id="statusBar" class="row" style="background:#212431;font-size:13px">正在读取状态…</div><pre id="tail">'+(tabLog?'› 等待项目输出…':'› 导入项目后，这里会实时显示启动日志。')+'</pre></div>'
+}
+
+function badge(name){
+ const set={'Python':['Py','#337ec2'],'HTML':['</>','#ec6538'],'Node.js':['JS','#459351'],'Java':['J','#ce5843'],'Git':['G','#ef6943'],'Go':['Go','#16b6cd'],'Rust':['Rs','#b96849'],'Docker':['D','#208bdf'],'JDK':['J','#bc7032'],'PostgreSQL':['Pg','#5474a6']}
+ const [txt,c]=set[name]||[name.slice(0,2),'#7765dc']
+ return '<div class="tile" style="--t:'+c+'">'+esc(txt)+'</div>'
+}
+
+let trial={url:'',lines:[]},nearby=[],showTrial=false
+function welcome(){
+ const active=!!trial.url,done=!active&&trial.lines.length>0,visited=trial.lines.some(t=>t.includes('GET /'))
+ const step=done?4:visited?3:active?2:1
+ const title=['','先启动一个真实网站','网站已启动，打开看看','访问成功，试着停止服务','你已经跑通了第一个项目'][step]
+ const caption=['','用内置的 GitGalaxy 练习。它会在你的电脑上启动一个星系网站，不需要安装 Python，也不用填命令。','点击下方按钮，在默认浏览器查看星图。回来后，你会看到一条访问日志。','日志中的 200 表示页面请求成功。停止后刷新网页，服务将不再响应。','接下来可以导入自己的项目，也可以从下方的本机项目中选一个。'][step]
+ return '<div id="trial"><div class="intro"><div class="welcome"><span class="tag">入门体验　/　GitGalaxy</span><h2>'+title+'</h2><p>'+caption+'</p><div class="actions">'+(active?'<button class="primary" onclick="trialOp(1)">打开星系网站 ↗</button><button onclick="trialOp(2)">停止示例</button><small>'+esc(trial.url)+'</small>':'<button class="primary" onclick="trialOp(0)">▷　'+(done?'再次启动':'启动示例')+'</button><button onclick="edit()">导入自己的项目</button>')+'</div><div class="steps">'+['启动服务','访问网页','查看日志并停止'].map((t,i)=>'<'+(step===i+1?'b':'span')+'>'+(step>i+1?'✓ ':i+1+'　')+t+'</'+(step===i+1?'b':'span')+'>').join('')+'</div></div><div class="preview"><canvas id="stars" width="840" height="440"></canvas><span>GitGalaxy</span><small>星系示意图</small></div></div>'+(trial.lines.length?'<pre>'+esc(trial.lines.join('\n'))+'</pre>':'')+'</div>'
+}
+async function trialOp(n){
+ trial=await api('demo',{op:['start','open','stop'][n]});showTrial=true;render()
+}
+setInterval(async()=>{
+ if(closed||!trial.url||!$('trial'))return
+ const state=await api('demo',{op:'state'})
+ if(state.url===trial.url&&state.lines.length!==trial.lines.length){trial=state;render()}
+},1200)
+function shortcuts(){
+ return '<div class="shortcuts">'+[[2,'我装了哪些版本？',scanned?'已发现 '+jdks.filter(j=>j.jdk).length+' 个 JDK · 查看全部版本':'正在检测工具版本…'],[4,'端口被占用了？','输入 8080，查找正在监听的进程'],[5,'环境变量乱了？','检查 PATH 重复项和失效目录']].map(([i,a,b])=>'<button onclick="go('+i+')">'+icon(i)+'<div><b>'+a+'</b><small>'+b+'</small></div></button>').join('')+'</div>'
+}
+function nearbyList(){
+ return nearby.length?panel('发现本机项目 · '+nearby.length,'<small>仅检测程序旁的已有目录，点击后核对配置</small>',nearby.map((p,i)=>{
+ const name=p.split('\\').pop()
+ const purpose={GitGalaxy:'查看 Git 提交星图',DropKit:'格式化 JSON、转换图片',PromptShelf:'管理提示词模板',EnvDoctor:'检测开发工具版本',PortPilot:'查找端口对应的进程',RepoLens:'生成 Python 依赖图',ReadmeCraft:'生成项目说明'}
+ return '<div class="pick">'+badge(name)+'<div><b>'+esc(name)+'</b><small>'+esc(purpose[name])+'　·　'+esc(p)+'</small></div><button onclick="quick('+i+')">检查并导入</button></div>'
+ }).join('')):panel('导入自己的项目','', '<div class="pad">例如选择包含 package.json 的前端目录，检查识别出的 npm run dev 命令，保存后点击启动。<button onclick="edit()">选择目录</button></div>')
+}
+async function quick(i){
+ edit();$('path').value=nearby[i];await inspect()
+ if(['EnvDoctor','PortPilot','RepoLens','ReadmeCraft'].some(n=>nearby[i].endsWith(n)))$('tasks').querySelectorAll('input')[1].value='python gui.py'
+}
+function paint(){
+ const c=$('stars').getContext('2d');let seed=32
+ const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
+ c.fillStyle='#b5cbff'
+ for(let i=0;i<1100;i++){c.globalAlpha=rnd();c.fillRect(rnd()*840,rnd()*440,rnd()*2,1.5)}
+ c.translate(430,208);c.rotate(-.31);c.scale(1,.55);c.globalCompositeOperation='lighter'
+ for(let i=0;i<22000;i++){
+ const r=rnd(),a=5.6*Math.sqrt(r)+i%4*1.571+(rnd()+rnd()-1)*.54
+ const x=Math.cos(a)*r*340+(rnd()-.5)*30,y=Math.sin(a)*r*340+(rnd()-.5)*40
+ const color=r<.2?'#ffbc86':i%2?'#8581ff':'#549fff'
+ if(i%7===0){
+ const g=c.createRadialGradient(x,y,0,x,y,40);g.addColorStop(0,color);g.addColorStop(1,color+'00');c.globalAlpha=.012;c.fillStyle=g;c.fillRect(x-40,y-40,80,80)
+ }
+ c.globalAlpha=rnd()*.85;c.fillStyle=i%15?color:'white';c.fillRect(x,y,1.6,2.5)
+ }
+}
+
+let reviewId=''
+async function review(id){
+ reviewId=id
+ const p=items.find(v=>v.id===id)
+ const rows=await api('checks',{id})
+ const warn=rows.filter(r=>!r[0]).length
+ $('modal').innerHTML='<div class="row"><h2>启动检查 · '+esc(p.name)+'</h2><button onclick="$(\'modal\').close()">取消</button></div><p>'+esc(p.path)+'</p><div class="panel">'+rows.map(([ok,name,note])=>'<div class="pick"><b class="'+(ok?'ok':'warn')+'">'+(ok?'✓':'!')+' '+esc(name)+'</b><div>'+esc(note)+'</div>'+(!ok&&note.includes('端口占用')?'<button onclick="changePort('+Number(name)+')">更换端口</button>':'')+'</div>').join('')+'</div><b>即将执行的 CMD 命令</b><pre style="min-height:0">'+p.tasks.map(t=>esc('['+(t.dir||'根目录')+'] '+t.cmd)).join('\n')+'</pre><p>'+(warn?warn+' 项需要核对。':'基础检查通过。')+'仅运行可信项目，检查不验证脚本内容。</p><div id="error" class="warn"></div><div class="row"><button onclick="edit(items.findIndex(p=>p.id===reviewId))">修改配置</button><button class="primary" id="runNow">确认启动</button></div>'
+ $('runNow').onclick=async()=>{
+   const {id,pids,...reviewed}=p
+   $('runNow').disabled=true
+   try{await api('start',{id,reviewed});$('modal').close();tabLog=selected=id;await sync();go(0)}
+   finally{if($('runNow'))$('runNow').disabled=false}
+ }
+ if(!$('modal').open)$('modal').showModal()
+}
+async function changePort(old){
+ const port=await api('free', {id:reviewId})
+ edit(items.findIndex(p=>p.id===reviewId))
+ for(const field of document.querySelectorAll('.task input:nth-child(2)')){
+  field.value=field.value.replace(/(-m\s+http\.server\s+)(\d+)/,(s,p,n)=>Number(n)===old?p+port:s)
+ }
+ $('error').textContent='已填入候选端口 '+port+'，保存后重新启动检查。'
+}
+async function showStatus(id,lines){
+ const info=await api('status',{id})
+ if(!$('statusBar')||id!==tabLog)return
+ const idx=items.findIndex(p=>p.id===id)
+ if(idx<0)return
+ const errors=lines.join('\n').split('──').at(-1)
+ const reason=[[/10048|address already in use|EADDRINUSE/i,'端口被占用，去端口管理查进程，或修改启动端口。'],[/ModuleNotFoundError|Cannot find module/i,'缺少依赖。请核对虚拟环境，并查看项目 README 的安装命令。'],[/not recognized|不是内部或外部命令/i,'找不到启动命令，检查项目优先目录。'],[/ECONNREFUSED|Connection refused/i,'依赖服务拒绝连接，请核对数据库和端口。'],[/SyntaxError/i,'代码语法错误，查看下方日志中的文件名与行号。']].find(([r])=>r.test(errors))
+ const msg=info.running?(info.ports.length?'监听地址已识别，网页服务可直接打开。':'进程运行中，尚未检测到本机 IPv4 监听端口。'):info.failed?(reason?.[1]||'进程异常退出，请检查日志末尾和启动命令。'):'项目未运行。点击启动进行环境检查。'
+ const html='<span>'+esc(msg)+'</span><div class="actions">'+info.ports.map(n=>'<button class="primary tiny" onclick="api(\'openport\',{id:tabLog,port:'+n+'})">打开 :'+n+' ↗</button>').join('')+(!info.running?'<button class="tiny" onclick="toggle('+idx+')">检查并启动</button>':'')+'</div>'
+ if($('statusBar').innerHTML!==html)$('statusBar').innerHTML=html
+}
+
+let inv={count:0,errors:0,skipped:0,rows:[],custom:[],active:{},drives:[]},pollInv
+const norm=s=>s.replaceAll('/',String.fromCharCode(92)).replace(/\\$/,'').toLowerCase()
+async function inventory(op='status',path=''){
+ clearTimeout(pollInv)
+ inv=await api('inventory',{op,path})
+ if(page===2){
+ const q=$('invSearch')?.value||''
+ $('inventory').innerHTML=inventoryUI()
+ $('invSearch').value=q;filterInv()
+ }
+ if(inv.running)pollInv=setTimeout(()=>inventory(),1100)
+}
+async function addRoot(){
+ const p=await api('browse')
+ if(p)await inventory('add',p)
+}
+function filterInv(){
+ const q=$('invSearch').value.toLowerCase()
+ document.querySelectorAll('#inventory tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(q))
+}
+function inventoryUI(){
+ const matches=inv.rows.map((r,i)=>{
+   if(group!=="全部"&&group!==r.name)return null
+ const configured=items.filter(p=>p.bin.split(';').some(b=>norm(b.trim())===norm(r.bin)))
+ const active=items.filter(p=>(inv.active[p.id]||[]).some(f=>norm(f)===norm(r.path)))
+ const current=tools.some(t=>t.name===r.name&&t.paths[0]&&norm(t.paths[0])===norm(r.path))
+   return ['<b>'+esc(r.name)+'</b><br>'+esc(r.version==='0.0.0.0'?(current?tools.find(t=>t.name===r.name)?.version||'未知':'未知'):r.version)+(current?'<br><b class="ok">PATH 默认</b>':''),'<code>'+esc(r.bin)+'</code><br>'+r.sources.map(tag).join(' '),configured.map(p=>'优先目录 · '+esc(p.name)).concat(active.map(p=>'运行中 · '+esc(p.name))).join('<br>')||'—','<button onclick="assign('+i+')">用于项目</button> <button onclick="terminal(null,inv.rows['+i+'])">环境终端</button>']
+ })
+ return panel('环境清单 · '+inv.rows.length,'<div class="actions">'+(inv.running?'<button onclick="inventory(\'cancel\')">取消扫描</button>':'<button onclick="inventory(\'quick\')">快速扫描</button><button onclick="addRoot()">添加目录</button><button class="primary" onclick="inventory(\'full\')">全盘深扫</button>')+'</div>',
+ '<div class="pad"><p>固定磁盘 '+esc(inv.drives.join('、'))+' · '+(inv.running?'扫描中':'最近结果')+' · 已遍历 '+inv.count+' 个目录 · 读取异常 '+inv.errors+' · 跳过 '+inv.skipped+'</p>'+esc(inv.message||'')+
+ inv.custom.map((v,i)=>'<div>'+esc(v)+' <button onclick="inventory(\'remove\',inv.custom['+i+'])">移除</button></div>').join('')+
+ (inv.custom.length?'<button onclick="inventory(\'custom\')">重扫自定义目录</button>':'')+
+ versions()+'<input id="invSearch" placeholder="过滤版本、来源、项目名" oninput="filterInv()"><button onclick="inventory()">刷新关联</button><small>　仅显示明确配置的优先目录和当前检测到的子进程。版本未知时请核对路径。</small></div>'+table('工具与版本|目录与来源|关联项目|操作',matches.filter(Boolean)))
+}
+function assign(i){
+ if(!items.length)return toast('请先导入项目，再选择版本')
+ $('modal').innerHTML='<h2>选择项目 · '+esc(inv.rows[i].name)+' '+esc(inv.rows[i].version)+'</h2><p>'+esc(inv.rows[i].bin)+'</p>'+items.map((p,j)=>'<button onclick="applyEnv('+i+','+j+')">'+esc(p.name)+'</button>').join(' ')+' <button onclick="$(\'modal\').close()">取消</button>'
+ $('modal').showModal()
+}
+function applyEnv(i,j){
+ const row=inv.rows[i]
+ $('modal').close();edit(j)
+ const same=inv.rows.filter(r=>r.name===row.name).map(r=>norm(r.bin))
+ const keep=$('bin').value.split(';').filter(v=>v.trim()&&!same.includes(norm(v.trim())))
+ $('bin').value=[row.bin,...keep].join(';')
+ $('error').textContent='检查优先目录后保存。新版本在下次启动时生效。'
+}
+
+let foundProjects=[],scanTimer,group='全部'
+async function findProjects(op='status',path=''){
+ clearTimeout(scanTimer)
+ const result=await api('projectscan',{op,path})
+ foundProjects=result.results
+ if($('discoverPanel')){
+ const rows=foundProjects.map((v,i)=>[esc(v.name),v.tags.map(tag).join(' '),'<small>'+esc(v.path)+'</small>',items.some(p=>norm(p.path)===norm(v.path))?'已导入':'<button onclick="importFound('+i+')">检查并导入</button>'])
+ $('discoverPanel').innerHTML=panel('发现项目 · '+rows.length,'<button onclick="'+(result.busy?"findProjects('cancel')":"chooseRoot()")+'">'+(result.busy?'停止扫描':'选择父目录扫描')+'</button>','<div class="pad">'+(result.dirs?'已扫描 '+result.dirs+' 个目录 · '+result.errors+' 项读取异常 '+esc(result.message):'选择如 D:\\Code 的父目录。只读扫描，不会执行项目脚本。')+'</div>'+(rows.length?table('项目|技术栈|位置|操作',rows):''))
+ if(result.busy)scanTimer=setTimeout(()=>findProjects(),650)
+ }
+}
+async function chooseRoot(){const path=await api('browse');if(path)await findProjects('start',path)}
+async function importFound(i){edit();$('path').value=foundProjects[i].path;await inspect()}
+async function projectInfo(i){
+ const p=items[i],info=await api('details',{id:p.id})
+ const m=$('modal')
+ m.innerHTML='<div class="row"><h2>'+esc(p.name)+'</h2><button onclick="this.closest(\'dialog\').close()">关闭</button></div><p>'+esc(p.path)+'</p><div class="actions">'+tag('Git · '+info.branch)+p.tags.map(tag).join(' ')+tag(info.ports.length?'端口 '+info.ports.join(', '):'无监听端口')+tag((live[p.id]||0)+' MB')+'</div><p>项目优先目录 · '+esc(p.bin||'默认 PATH')+'</p><div class="actions"><button class="primary" onclick="this.closest(\'dialog\').close();terminal(items['+i+'].id)">进入终端</button><button onclick="edit('+i+')">配置项目</button><button onclick="this.closest(\'dialog\').close();selected=items['+i+'].id;go(6)">查看日志</button></div><h3>项目体检 · '+info.checks.filter(r=>!r[0]).length+' 项建议</h3>'+info.checks.map(([ok,label,msg])=>'<div class="pick"><b class="'+(ok?'ok':'warn')+'">'+(ok?'✓ ':'! ')+esc(label)+'</b><div>'+esc(msg)+'</div></div>').join('')+'<h3>启动命令</h3><code>'+p.tasks.map(t=>esc((t.dir||'.')+' › '+t.cmd)).join('<br>')+'</code><details><summary>README · 文本预览</summary><pre>'+esc(info.readme)+'</pre></details>'
+ m.showModal()
+}
+function versions(){
+ const types=[...new Set(inv.rows.map(r=>r.name))]
+ if(!types.includes(group))group='全部'
+ const buttons=['全部',...types].map((t,i)=>'<button class="tiny '+(t===group?'primary':'')+'" onclick="selectGroup('+i+')">'+esc(t)+' · '+inv.rows.filter(r=>t==='全部'||r.name===t).length+'</button>').join('')
+ return '<div class="actions" style="margin-bottom:16px">'+buttons+'</div>'
+}
+function selectGroup(i){group=['全部',...new Set(inv.rows.map(r=>r.name))][i];$('inventory').innerHTML=inventoryUI()}
+const terms=new Map()
+let activeTerm=''
+function tabs(){
+ $('termTabs').innerHTML=[...terms].map(([key,v])=>'<button class="tiny '+(activeTerm===key?'primary':'')+'" onclick="activate(\''+key+'\')">'+esc(v.name)+'</button>').join('')
+ $('termCount').textContent=terms.size?'终端 · '+terms.size:'终端'
+}
+function activate(key){
+ if(!terms.has(key))return
+ activeTerm=key
+ if(!$('terminalBox').open)$('terminalBox').showModal()
+ for(const [k,v] of terms)v.el.hidden=k!==key
+ tabs()
+ const s=terms.get(key)
+ $('termNote').textContent=s.runtime?'会话优先目录 · '+s.runtime.bin:s.id?'项目环境 · '+s.name:'系统默认环境 · 试试 where java 或 java -version'
+ requestAnimationFrame(()=>{s.fit.fit();s.term.focus()})
+}
+async function terminal(id=tabLog,runtime=null){
+ const p=id?items.find(p=>p.id===id):{name:runtime?runtime.name+' '+runtime.version:'全局 CMD'}
+ if(!p)return toast('该项目已移除')
+ const key=await api('ptyNew',{id,exe:runtime?.path})
+ const term=new Terminal({fontFamily:'Consolas, monospace',fontSize:15,scrollback:3000,theme:{background:'#101116',foreground:'#dce3ef',cursor:'#ae99ff'}})
+ const fit=new FitAddon.FitAddon()
+ term.loadAddon(fit)
+ const el=document.createElement('div');el.className='screen';$('screens').append(el);term.open(el)
+ const state={term,fit,el,id,runtime,name:p.name+' · '+key.slice(0,3),input:''}
+ terms.set(key,state)
+ term.onData(d=>state.input+=d)
+ term.onResize(({cols,rows})=>state.size=[cols,rows])
+ activate(key)
+ while(terms.has(key)&&!closed){
+   const input=state.input.slice(0,8000),size=state.size
+   state.input=state.input.slice(input.length);state.size=null
+   try{
+    const result=await api('ptyPoll',{key,input,size})
+    if(result.data)term.write(result.data)
+    if(result.done){term.writeln('\r\n[会话已退出]');break}
+   }catch(e){if(terms.has(key))term.writeln('\r\n'+e.message);break}
+   await new Promise(r=>setTimeout(r,activeTerm===key&&$('terminalBox').open?65:400))
+ }
+}
+async function endTerm(){
+ const k=activeTerm,s=terms.get(k)
+ if(!s||s.closing||!confirm('关闭当前终端？正在运行的交互命令可能中断。'))return
+ s.closing=true;try{await api('ptyEnd',{key:k})}catch(e){s.closing=false;throw e}
+ terms.delete(k);s.term.dispose();s.el.remove()
+ if(terms.size)activate(terms.keys().next().value)
+ else{activeTerm='';tabs();$('terminalBox').close()}
+}
+window.addEventListener('resize',()=>{if($('terminalBox').open)terms.get(activeTerm)?.fit.fit()})
+
+boot();monitor()
+</script></html>
+
+
+
+
+

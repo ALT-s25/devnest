@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitGalaxy · 提交星系</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#030611;color:#f3f5ff;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif;overflow:hidden}
+canvas,main{position:fixed;inset:0;width:100%;height:100%;height:100dvh}
+canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}main{pointer-events:none;padding:0 4%;display:flex;flex-direction:column}
+button,dialog,input,textarea,details,a{pointer-events:auto}
+header,section,nav,footer,.row{display:flex;align-items:center;gap:12px}
+header{padding:24px 0;border-bottom:1px solid #c3caff24}
+b{font-size:23px;letter-spacing:-1px}svg{vertical-align:middle}header svg{margin-right:8px}
+span,small,p{color:#b0bad5}small{font-size:12px;letter-spacing:1px}
+button,a{cursor:pointer;border:1px solid #d4dcff38;border-radius:10px;padding:10px 16px;font:inherit;color:white;background:#0e1429ce;backdrop-filter:blur(12px);text-decoration:none}
+button:hover,a:hover{background:#333852}.primary{background:#dbdcff;color:#161831;font-weight:650}.primary:hover{background:white}
+section{margin:30px 0;align-items:flex-start;flex-direction:column;gap:0;text-shadow:0 2px 8px #000}
+h1{font:500 clamp(34px,4vw,68px)/1.25 system-ui;letter-spacing:-2px;margin:5px 0}h1 span{font-size:15px;letter-spacing:0}
+#period{font-variant-numeric:tabular-nums}
+nav{margin-top:auto;justify-content:center;gap:5px;padding-bottom:22px}
+nav button{min-width:43px;padding:9px 13px;font-size:16px}
+footer{padding:15px 0 22px;border-top:1px solid #ccd4ff26;font-size:13px;color:#b7c2dc;justify-content:space-between}
+i{display:inline-block;width:7px;height:7px;border-radius:100%;background:var(--c);box-shadow:0 0 8px var(--c);margin:0 6px 1px}
+dialog{background:#101629;color:white;border:1px solid #38415c;padding:26px;border-radius:18px;width:min(92vw,510px);max-height:90dvh}
+dialog::backdrop{background:#030510a8;backdrop-filter:blur(6px)}
+h2{margin:0;font-size:22px}textarea,code{background:#070d1e;color:#cbd7ff;border:1px solid #323c5c;border-radius:9px;padding:12px;display:block;width:100%}textarea{margin:12px 0;resize:vertical}
+.row{justify-content:space-between}.row button{padding:8px 12px}
+#tip{position:absolute;top:calc(50% + 115px);align-self:center;background:#0c1329ea;border:1px solid #ffffff40;padding:8px 16px;border-radius:10px;font-variant-numeric:tabular-nums}
+#err{color:#ffc192}#hint{text-align:center}
+@media(max-width:680px){header{padding:15px 0;gap:6px}b{font-size:19px}header svg{width:29px;margin-right:4px}header button{padding:8px 10px;font-size:13px}section{margin:18px 0}footer{flex-direction:column;padding:12px 0;gap:6px;font-size:12px}nav{padding-bottom:12px}nav button{padding:8px 10px;font-size:14px;min-width:37px}#tip{top:66%}footer a{display:none}}
+@media(max-height:540px){section{margin:6px 0}header{padding:6px 0}footer{display:none}nav{padding-bottom:5px}#tip{top:68%}}
+</style>
+<canvas id="sky" aria-label="提交星系，拖动旋转，滚轮缩放"></canvas>
+<main>
+<header><b style="margin-right:auto"><svg width="38" height="34" viewBox="-21 -18 42 36" fill="none" stroke="#ccd3ff" stroke-width="1.6"><circle r="10"/><ellipse rx="20" ry="5" transform="rotate(-32)"/><circle cx="13" cy="-11" r="2" fill="white"/></svg>GitGalaxy</b>
+<button id="help">读图指南</button><button class="primary" id="open">＋ 导入日期</button></header>
+<section><small id="label"></small><h1 id="total"></h1><span id="period"></span><span id="stats"></span></section>
+<div id="tip" hidden></div>
+<nav><button id="play">暂停</button><button id="minus" aria-label="缩小">−</button><button id="reset" title="复位视角">100%</button><button id="plus" aria-label="放大">＋</button><button id="peak">最高峰</button><button id="shot" title="保存 PNG" aria-label="保存图片">↓</button></nav>
+<footer><div><i style="--c:#95ceff"></i>1–2 次　<i style="--c:#dbc0ff"></i>3–5 次　<i style="--c:#ffb875"></i>6 次以上</div><div id="hint">拖动旋转 · 滚轮或双指缩放 · 点星查看</div><a href="https://github.com/ALT-s25/git-galaxy" target="_blank" rel="noopener">GitHub ↗</a></footer>
+</main>
+<dialog id="importer"><div class="row"><h2>导入提交日期</h2><button onclick="this.closest('dialog').close()">关闭</button></div>
+<p>在 Git 仓库目录打开终端，执行下方命令，把输出粘贴进来。只在浏览器中处理。</p>
+<div class="row"><code>git log --format=%as</code><button id="copy" style="white-space:nowrap">复制</button></div>
+<textarea id="dates" rows="6" aria-label="提交日期" placeholder="2026-01-01&#10;2026-01-01&#10;2026-01-02"></textarea>
+<div id="err" role="status"></div><div class="row"><button id="example">填入一周示例</button><button class="primary" id="show">生成星系</button></div></dialog>
+<dialog id="guide"><h2>怎样读这片星系？</h2>
+<p>每颗可选的亮星对应一个有提交的日期。越靠外的日期越新，越大越亮表示当天提交越多。星云、尘埃和背景小点是装饰。</p>
+<p>点一颗星暂停并锁定日期，按左右方向键查看相邻的活跃日。点空白处解除锁定。最高峰会定位到提交最多的一天。</p>
+<p>拖动改变视角，双击画布或点击缩放百分比复位。按空格暂停或播放。↓ 保存当前星系图片。</p>
+<div class="row"><button id="demo">恢复演示数据</button><button class="primary" onclick="this.closest('dialog').close()">知道了</button></div></dialog>
+<script>
+function aggregate(text){
+  const counts=new Map()
+  for(const day of text.trim().split(/\s+/)){
+    if(!/^\d{4}-\d\d-\d\d$/.test(day)||isNaN(Date.parse(day))) continue
+    if(new Date(day).toISOString().slice(0,10)!==day) continue
+    counts.set(day,(counts.get(day)||0)+1)
+  }
+  return [...counts].sort()
+}
+</script>
+<script>
+const $=id=>document.getElementById(id), sky=$('sky'), g=sky.getContext('2d')
+const tau=Math.PI*2, clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
+let seed=972
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+const noise=()=>rand()+rand()+rand()-1.5
+function layer(size){
+  const c=document.createElement('canvas')
+  c.width=c.height=size
+  return c
+}
+function glow(ctx,x,y,r,color,alpha=1){
+  const grad=ctx.createRadialGradient(x,y,0,x,y,r)
+  grad.addColorStop(0,color);grad.addColorStop(.28,color+'55');grad.addColorStop(1,color+'00')
+  ctx.globalAlpha=alpha;ctx.fillStyle=grad;ctx.fillRect(x-r,y-r,2*r,2*r)
+}
+// Build a rotating disk once. Broad gas clouds, dusty rifts and fine star clusters share the spiral.
+const disk=layer(2000),d=disk.getContext('2d')
+d.translate(1000,1000)
+d.globalCompositeOperation='lighter'
+glow(d,0,0,920,'#40359d',.55)
+function arm(r,k){return k*tau/4+5.9*Math.pow(r,.66)+.14*Math.sin(r*14+k)}
+for(let pass=0;pass<4;pass++){
+  d.globalCompositeOperation=pass===1?'source-over':'lighter'
+  for(let j=0;j<[6500,3400,14000,90000][pass];j++){
+    const k=j%4,r=Math.pow(rand(),1.06),a=arm(r,k)+noise()*(pass===1?.15:.49)+(pass===1?.22:0)
+    const f=r*835+noise()*50,x=f*Math.cos(a),y=f*Math.sin(a)
+    const color=r<.17?'#ffb68a':k%2?'#7b77ff':'#449aff'
+    const fade=(1-r**3)*(.77+.23*Math.sin(45*r+k))*Math.min(1,.06+r*4.3)
+    if(pass===3){
+      d.fillStyle=rand()<.35?'#fff0e7':color;d.globalAlpha=rand()*.73*fade
+      const s=rand()**5*2.1+.45;d.fillRect(x,y,s,s)
+    }else glow(d,x,y,[25+rand()*115,7+rand()*42,2+rand()*16][pass],pass===1?'#08051c':color,[.038,.22,.19][pass]*fade)
+  }
+}
+let W,H,D,scale,cx,cy,stars=[],points=[],angle=0,tilt=.59,zoom=1,focus=-1,hover=-1
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches
+// Add loose star clusters off the main arms, at a different depth.
+const halo=Array.from({length:1400},()=>[rand()*.92,rand()*tau,noise()*.19,rand()])
+const field=Array.from({length:1900},()=>[rand(),rand(),rand(),rand()])
+const colors=['#8acfff','#d2aaff','#ffb26c']
+const sprites=colors.map(color=>{
+  const c=layer(96),ctx=c.getContext('2d')
+  glow(ctx,48,48,48,color,.5);glow(ctx,48,48,18,color)
+  ctx.fillStyle='white';ctx.beginPath();ctx.arc(48,48,4,0,tau);ctx.fill()
+  return c
+})
+function resize(){
+  W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio)
+  sky.width=W*D;sky.height=H*D;g.setTransform(D,0,0,D,0,0)
+  cx=W*.52;cy=H*(W<680?.51:.48)
+  draw()
+}
+function draw(){
+  scale=Math.min(W*(W<680?.60:.55),H*.73)*zoom
+  const slope=W<680?-.49:-.29
+  g.fillStyle='#030510';g.fillRect(0,0,W,H)
+  glow(g,cx,cy,scale*1.15,'#212053',.68)
+  for(const [u,v,a,b] of field){
+    g.globalAlpha=a*.68;g.fillStyle=b>.78?'#d9ceff':'#a0c6ef'
+    g.fillRect(u*W,v*H,.38+b*b*1.15,.38+b*b*1.15)
+  }
+  g.globalAlpha=1;g.save();g.translate(cx,cy);g.rotate(slope)
+  g.save();g.scale(1,tilt);g.rotate(angle)
+  g.drawImage(disk,-scale,-scale,2*scale,2*scale);g.restore()
+  g.globalCompositeOperation='lighter'
+  glow(g,0,0,scale*.24,'#ff9f76',.51)
+  glow(g,0,0,scale*.085,'#ffddbe')
+  g.scale(1,.17);glow(g,0,0,scale*.26,'#fff3c7',.84);g.restore()
+  g.save();g.translate(cx,cy);g.rotate(slope)
+  for(const [r,a,y,l] of halo){
+    const x=r*Math.cos(a+angle),z=r*Math.sin(a+angle)
+    g.globalAlpha=l*.54;g.fillStyle='#d0d8ff'
+    g.fillRect(scale*x,scale*(z*tilt+y*Math.sqrt(1-tilt*tilt)),1.4,1.4)
+  }
+  g.restore()
+  points=[]
+  for(const s of stars){
+    const a=s.a+angle,x=s.r*Math.cos(a),z=s.r*Math.sin(a),y=z*tilt+s.y*Math.sqrt(1-tilt*tilt)
+    const u=cx+scale*(x*Math.cos(slope)-y*Math.sin(slope)),v=cy+scale*(x*Math.sin(slope)+y*Math.cos(slope))
+    const size=(W<680?.58:1)*(15+Math.log2(s.n+1)*8)*(1+z*.22)*Math.sqrt(zoom)
+    points.push([u,v])
+    if(u<-size||u>W+size||v<-size||v>H+size)continue
+    g.drawImage(sprites[s.n<3?0:s.n<6?1:2],u-size/2,v-size/2,size,size)
+    if(s.n>=8){
+      g.strokeStyle='#ffe2b992';g.lineWidth=.8;g.beginPath()
+      g.moveTo(u-8,v);g.lineTo(u+8,v);g.moveTo(u,v-8);g.lineTo(u,v+8);g.stroke()
+    }
+  }
+  const idx=focus>=0?focus:hover
+  $('tip').hidden=idx<0
+  if(idx>=0){
+    const [x,y]=points[idx],s=stars[idx]
+    g.strokeStyle='white';g.lineWidth=1;g.beginPath();g.arc(x,y,13,0,tau);g.stroke()
+    $('tip').style.top=clamp(y>H*.62?y-70:y+26,62,H-165)+'px'
+    $('tip').style.left=clamp(x-96,10,W-208)+'px'
+    $('tip').textContent=s.day+'　·　'+s.n+' 次提交'
+  }
+}
+function build(days,label){
+  stars=days.map(([day,n],i)=>{
+    const r=Math.sqrt((i+1)/(days.length+1))*.91
+    return {day,n,r:r*.835,a:arm(r,i%4)+noise()*.26,y:noise()*.045}
+  })
+  $('label').textContent=label
+  $('total').innerHTML=stars.reduce((sum,s)=>sum+s.n,0).toLocaleString()+' <span>次提交</span>'
+  $('period').textContent=stars[0].day+'　—　'+stars.at(-1).day
+  $('stats').textContent=stars.length+' 个活跃日　·　单日最高 '+stars[peak()].n+' 次'
+  reset()
+}
+function peak(){return stars.reduce((best,s,i)=>s.n>stars[best].n?i:best,0)}
+function play(on){playing=on;if(on)focus=hover=-1;$('play').textContent=on?'暂停':'播放'}
+function reset(){angle=0;tilt=.59;focus=hover=-1;setZoom(1)}
+function setZoom(value){zoom=clamp(value,.45,3.5);$('reset').textContent=Math.round(zoom*100)+'%';draw()}
+function select(i){
+  focus=i;hover=-1
+  if(i>=0)play(false)
+  draw()
+}
+function locate(i){
+  angle=Math.PI*.90-stars[i].a;tilt=.62;zoom=1;$('reset').textContent='100%';select(i)
+}
+function hit(x,y){
+  let index=-1,dist=18
+  points.forEach(([u,v],i)=>{const delta=Math.hypot(x-u,y-v);if(delta<dist){index=i;dist=delta}})
+  return index
+}
+const fingers=new Map()
+let moved=false
+const gap=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
+sky.onpointerdown=e=>{
+  sky.setPointerCapture(e.pointerId)
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+  moved=fingers.size>1
+}
+sky.onpointermove=e=>{
+  const x=e.clientX,y=e.clientY,last=fingers.get(e.pointerId)
+  if(!last){hover=hit(x,y);draw();return}
+  if(fingers.size===2){
+    const old=gap();fingers.set(e.pointerId,{x,y});if(old)setZoom(zoom*gap()/old);return
+  }
+  if(!moved&&Math.hypot(x-last.x,y-last.y)<4)return
+  moved=true;angle+=(x-last.x)*.006;tilt=clamp(tilt+(y-last.y)*.004,.12,.99)
+  fingers.set(e.pointerId,{x,y});hover=-1;draw()
+}
+sky.onpointerup=e=>{if(!moved)select(hit(e.clientX,e.clientY));else if(fingers.size===1)hover=-1;fingers.delete(e.pointerId)}
+sky.onpointercancel=e=>fingers.delete(e.pointerId)
+sky.onpointerleave=()=>{hover=-1;draw()}
+sky.onwheel=e=>{e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.001))}
+sky.ondblclick=$('reset').onclick=reset
+$('plus').onclick=()=>setZoom(zoom*1.25)
+$('minus').onclick=()=>setZoom(zoom/1.25)
+$('play').onclick=()=>play(!playing)
+$('peak').onclick=()=>locate(peak())
+$('help').onclick=()=>$('guide').showModal()
+$('open').onclick=()=>$('importer').showModal()
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText('git log --format=%as');$('copy').textContent='已复制'}catch{$('err').textContent='请手动复制命令'}}
+$('example').onclick=()=>$('dates').value=Array.from({length:21},(_,i)=>'2026-01-0'+(1+i%7)).join('\n')
+$('show').onclick=()=>{
+  const days=aggregate($('dates').value)
+  if(!days.length){$('err').textContent='请粘贴 YYYY-MM-DD 格式的日期';return}
+  const skipped=$('dates').value.trim().split(/\s+/).length-days.reduce((n,d)=>n+d[1],0)
+  $('err').textContent='';$('importer').close()
+  build(days,'本地数据'+(skipped?' · 忽略 '+skipped+' 个无效值':''))
+}
+$('shot').onclick=()=>{const a=document.createElement('a');a.download='GitGalaxy.png';const out=document.createElement('canvas')
+  out.width=sky.width;out.height=sky.height
+  const c=out.getContext('2d')
+  c.drawImage(sky,0,0);c.scale(D,D);c.fillStyle='white';c.font='bold 22px system-ui'
+  c.fillText('GitGalaxy',24,38);c.font='14px system-ui'
+  c.fillText($('label').textContent+'  /  '+$('total').textContent,24,65)
+  c.fillText($('period').textContent,24,H-26)
+  a.href=out.toDataURL();a.click()}
+window.onkeydown=e=>{
+  if(document.querySelector('dialog[open]'))return
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight')locate(clamp(focus+(e.key==='ArrowRight'?1:-1),0,stars.length-1))
+  if(e.code==='Space'&&e.target===document.body){e.preventDefault();play(!playing)}
+}
+const demo=Array.from({length:620},(_,i)=>[new Date(Date.UTC(2024,0,1+i+Math.floor(i/6))).toISOString().slice(0,10),1+Math.floor(rand()**3*11)])
+$('demo').onclick=()=>{$('guide').close();build(demo,'演示数据')}
+window.onresize=resize
+resize();build(demo,'演示数据');play(playing)
+let last=0
+function tick(t){
+  if(t-last>32){
+    if(playing&&hover<0&&!fingers.size&&!document.querySelector('dialog[open]')){angle+=Math.min(60,t-last)*.000042;draw()}
+    last=t
+  }
+  requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick)
+</script></html>
+
